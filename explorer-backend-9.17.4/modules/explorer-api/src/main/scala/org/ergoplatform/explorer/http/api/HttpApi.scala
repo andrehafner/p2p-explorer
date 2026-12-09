@@ -44,6 +44,9 @@ object HttpApi {
       corsRoutes = CORS.policy.withAllowOriginAll(routes)
       http <- BlazeServerBuilder[F](ec)
                 .bindHttp(settings.http.port, settings.http.host)
+                // Long P2S addresses in the path overflow Blaze's 4096-byte default request line
+                .withMaxRequestLineLength(16 * 1024)
+                .withMaxHeadersLength(64 * 1024)
                 .withHttpApp(Router("/" -> corsRoutes).orNotFound)
                 .resource
     } yield http
